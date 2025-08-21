@@ -8,7 +8,7 @@ class MainMenu:
         self.screen_width = self.surface.get_width()
         self.screen_height = self.surface.get_height()
 
-        # Cargar fondo con ruta absoluta relativa al archivo
+        
         base_path = os.path.dirname(os.path.abspath(__file__))
         assets_path = os.path.join(base_path, "..", "assets", "inicio.png")
         self.background = pygame.image.load(assets_path)
@@ -75,7 +75,7 @@ class MainMenu:
         controls = "Controles: Usa las flechas para moverte y el ingenio para no morir."
         back_message = "Presiona ESC para volver al menú."
 
-        # Función mejorada para dibujar texto con salto de línea y devolver Y final
+       
         def draw_text_wrapped(surface, text, font, color, rect):
             words = text.split(' ')
             lines, current_line = [], ''
@@ -97,7 +97,7 @@ class MainMenu:
             return y_offset
 
         while running:
-            self.surface.blit(self.background, (0, 0))  # Fondo también en instrucciones
+            self.surface.blit(self.background, (0, 0)) 
             y_offset = 80
 
             # Título

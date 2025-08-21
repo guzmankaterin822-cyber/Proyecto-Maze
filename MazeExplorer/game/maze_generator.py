@@ -72,7 +72,7 @@ class Maze:
     
     def draw(self, screen):
         wall_color = (70, 70, 70)
-        path_color = (35, 35, 35) # Color del camino
+        path_color = (35, 35, 35) 
         
         for y in range(self.height):
             for x in range(self.width):

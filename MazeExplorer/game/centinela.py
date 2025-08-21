@@ -14,7 +14,6 @@ class Centinela(pygame.sprite.Sprite):
         self.x_offset = x_offset
         self.y_offset = y_offset
 
-        # Cargar sprite
         try:
             script_dir = os.path.dirname(__file__)
             image_path = os.path.join(script_dir, '..', 'assets', 'centinela.png')
@@ -29,11 +28,10 @@ class Centinela(pygame.sprite.Sprite):
             topleft=(self.x_offset + self.x * tile_size, self.y_offset + self.y * tile_size)
         )
 
-        # Si no hay ruta, generar una automáticamente con el grafo
         if path is None and graph:
             self.route = deque(self._generate_path(graph))
         else:
-            self.route = deque(path or [(x, y)])  # fallback: se queda quieto
+            self.route = deque(path or [(x, y)]) 
 
     def _generate_path(self, graph):
         """Genera un camino aleatorio dentro del laberinto usando BFS."""
@@ -62,4 +60,4 @@ class Centinela(pygame.sprite.Sprite):
                 self.x_offset + self.x * self.tile_size,
                 self.y_offset + self.y * self.tile_size
             )
-            self.route.append(next_pos)  # vuelve al final de la cola
+            self.route.append(next_pos)  

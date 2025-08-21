@@ -32,7 +32,7 @@ class Player(pygame.sprite.Sprite):
             img = pygame.image.load(image_path).convert_alpha()
             self.image = pygame.transform.scale(img, (tile_size, tile_size))
         except pygame.error:
-            # Si no encuentra la imagen, se crea un cuadrado blanco por defecto
+            # Si no encuentra la imagen, se crea un cuadrado blanco 
             self.image = pygame.Surface((tile_size, tile_size))
             self.image.fill((255, 255, 255))
 

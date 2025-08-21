@@ -2,7 +2,7 @@ import pygame
 import os
 
 # ---------------- RUTAS ----------------
-# La clase Relic ahora acepta el offset para centrar la reliquia en el laberinto.
+
 class Relic(pygame.sprite.Sprite):
     def __init__(self, x, y, tile_size=30, x_offset=0, y_offset=0, image_path=None, color=(255, 215, 0)):
         super().__init__()
@@ -22,7 +22,6 @@ class Relic(pygame.sprite.Sprite):
             self.image.fill(color)
             
         self.rect = self.image.get_rect()
-        # Se añaden los offsets al cálculo de la posición para centrar el sprite
         self.rect.topleft = (x * self.tile_size + x_offset, y * self.tile_size + y_offset)
         self.nombre = "Reliquia Base"
         self.descripcion = ""
@@ -33,7 +32,6 @@ class Relic(pygame.sprite.Sprite):
 # ------------------ RELIQUIAS ------------------
 
 class RelojDeArenaRoto(Relic):
-    # El constructor ahora acepta los offsets y se los pasa a la clase base
     def __init__(self, x, y, tile_size, x_offset, y_offset):
         super().__init__(x, y, tile_size, x_offset, y_offset, image_path='reloj.png', color=(160, 82, 45))
         self.nombre = "Reloj de Arena Roto"
@@ -46,7 +44,6 @@ class RelojDeArenaRoto(Relic):
         jugador.inventario.remove(self)
 
 class MapaRasgado(Relic):
-    # El constructor ahora acepta los offsets y se los pasa a la clase base
     def __init__(self, x, y, tile_size, x_offset, y_offset):
         super().__init__(x, y, tile_size, x_offset, y_offset, image_path='mapa.png', color=(139, 69, 19))
         self.nombre = "Mapa rasgado"
@@ -59,27 +56,24 @@ class MapaRasgado(Relic):
         jugador.inventario.remove(self)
 
 class AmuletoDePiedra(Relic):
-    # El constructor ahora acepta los offsets y se los pasa a la clase base
     def __init__(self, x, y, tile_size, x_offset, y_offset):
         super().__init__(x, y, tile_size, x_offset, y_offset, image_path='amuleto.png.png', color=(0, 191, 255))
         self.nombre = "Amuleto de piedra"
         self.descripcion = "Te salva de una colisión con un enemigo."
         
     def usar(self, jugador, laberinto):
-        pass  # efecto pasivo
+        pass  
 
 class IdoloDorado(Relic):
-    # El constructor ahora acepta los offsets y se los pasa a la clase base
     def __init__(self, x, y, tile_size, x_offset, y_offset):
         super().__init__(x, y, tile_size, x_offset, y_offset, image_path='idolo.png', color=(255, 215, 0))
         self.nombre = "Ídolo Dorado"
         self.descripcion = "Clave para ganar el juego."
 
     def usar(self, jugador, laberinto):
-        pass  # efecto pasivo
+        pass  
 
 class BrujulaAntigua(Relic):
-    # El constructor ahora acepta los offsets y se los pasa a la clase base
     def __init__(self, x, y, tile_size, x_offset, y_offset):
         super().__init__(x, y, tile_size, x_offset, y_offset, image_path='brujula.png', color=(255, 140, 0))
         self.nombre = "Brújula Antigua"
@@ -105,7 +99,6 @@ class BrujulaAntigua(Relic):
         jugador.inventario.remove(self)
 
 class LlaveDeHierro(Relic):
-    # El constructor ahora acepta los offsets y se los pasa a la clase base
     def __init__(self, x, y, tile_size, x_offset, y_offset):
         super().__init__(x, y, tile_size, x_offset, y_offset, image_path='llave.png', color=(192, 192, 192))
         self.nombre = "Llave de Hierro"

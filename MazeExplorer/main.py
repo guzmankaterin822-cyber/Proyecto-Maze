@@ -255,8 +255,6 @@ def build_level(level_index: int, load_from_file: bool = False):
 
     idol_group = pygame.sprite.Group()
 
-   
-    
     # enemigos
     enemies = pygame.sprite.Group()
 
@@ -357,7 +355,6 @@ while running:
                 state["mensaje_timer"] = 40
 
             if dx != 0 or dy != 0:
-                # tu Player.move acepta (dx, dy, enemies=None, show_message_callback=None) – aquí pasamos enemigos
                 state["player"].move(dx, dy, state["enemies"])
 
     # ---------------- RECOGIDA DE RELIQUIAS ----------------

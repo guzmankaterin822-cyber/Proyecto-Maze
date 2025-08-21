@@ -41,7 +41,6 @@ class Guardian(pygame.sprite.Sprite):
 
         if self.chasing:
             px, py = player_pos
-            # Movimiento básico hacia jugador (sin pathfinding todavía)
             if px > self.x:
                 self.x += 1
             elif px < self.x:
