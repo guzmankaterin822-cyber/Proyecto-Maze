@@ -6,7 +6,7 @@ import json
 import csv
 
 from game.menu import MainMenu
-from game.maze_generator import Maze  # si no lo usás, podés borrar esta importación
+from game.maze_generator import Maze  
 from game.player import Player
 from game.acechador import Acechador
 from game.centinela import Centinela
@@ -24,7 +24,7 @@ SAVE_FILE = os.path.join(DATA_DIR, "progreso.json")
 # ---------------- NIVELES / TEMÁTICAS ----------------
 THEME_ORDER = ["jungle", "desert", "antartida", "playa", "ruins"]  # 5 niveles
 BACKGROUND_IMAGES = {
-    "jungle": "background_jungle.png",
+    "jungle": "jungla.png.png",
     "desert": "desierto.png",
     "antartida": "antartida.png",
     "playa": "playa.png",
@@ -54,6 +54,14 @@ MAZE_SIZES = [
     (29, 23),  # Nivel 5
 ]
 
+pygame.mixer.init()
+
+musica_nivel1 = os.path.join(ASSETS_DIR, "nivel1.wav")  # o "nivel1.ogg"
+
+# Cargar y reproducir en bucle
+pygame.mixer.music.load(musica_nivel1)
+pygame.mixer.music.play(-1)  # -1 = se repite infinitamente
+
 # ---------------- PYGAME INIT ----------------
 pygame.init()
 screen = pygame.display.set_mode((0, 0), pygame.RESIZABLE)  # ventana redimensionable a pantalla actual
@@ -78,6 +86,14 @@ def load_bg(theme, surface):
         except Exception:
             return None
     return None
+
+def safe_enemy_spawn(maze_obj, player_pos):
+    """Devuelve una posición válida dentro de los caminos del laberinto."""
+    positions = [(x, y) for (x, y) in maze_obj.get_all_paths() if (x, y) != player_pos]
+    if not positions:
+        return 1, 1
+    return random.choice(positions)
+
 
 def draw_maze(surface, matriz, theme, tile_size, x_offset, y_offset):
     """Dibuja el laberinto respetando offsets para centrarlo."""
@@ -179,11 +195,26 @@ def build_level(level_index: int, load_from_file: bool = False):
     tile_size = 32
     screen_width, screen_height = screen.get_size()
 
-    # --- Generar laberinto con tu clase Maze ---
-    maze_obj = Maze(21, 15, tile_size)  # ancho, alto -> poné los tamaños que quieras
-    maze_obj.generate_maze(extra_paths=25)
-    matriz = maze_obj.get_maze()
-    graph = maze_obj.create_graph()
+    # --- Tamaño dinámico según nivel ---
+    w, h = MAZE_SIZES[level_index % len(MAZE_SIZES)]
+
+    # --- Generar o cargar laberinto ---
+    if load_from_file and os.path.exists(LAB_FILE):
+        matriz = load_lab_file()
+        maze_width = len(matriz[0]) * tile_size
+        maze_height = len(matriz) * tile_size
+        # si cargas desde archivo, necesitas reconstruir el grafo
+        maze_obj = Maze(len(matriz[0]), len(matriz), tile_size)
+        graph = maze_obj.create_graph_from_matrix(matriz)
+    else:
+        maze_obj = Maze(w, h, tile_size)
+        maze_obj.generate_maze(extra_paths=25)
+        matriz = maze_obj.get_maze()
+        graph = maze_obj.create_graph()
+        # guardamos laberinto para futuras cargas
+        with open(LAB_FILE, "w", encoding="utf-8") as f:
+            for row in matriz:
+                f.write("".join(str(c) for c in row) + "\n")
 
     # offsets para centrar
     maze_width = len(matriz[0]) * tile_size
@@ -208,37 +239,43 @@ def build_level(level_index: int, load_from_file: bool = False):
     positions = [(x, y) for (x, y) in maze_obj.get_all_paths() if (x, y) != (player.x, player.y)]
     random.shuffle(positions)
 
+    def safe_pop():
+        return positions.pop() if positions else (1, 1)  # fallback seguro
+
     # reliquias
     relics = pygame.sprite.Group()
     relic_classes = [RelojDeArenaRoto, MapaRasgado, AmuletoDePiedra, LlaveDeHierro, BrujulaAntigua] 
     for cls in relic_classes:
-        if positions:
-            x, y = positions.pop()
-            obj = cls(x, y, tile_size, x_offset, y_offset)
-            setattr(obj, "x", x)
-            setattr(obj, "y", y)
-            relics.add(obj)
+        x, y = safe_pop()
+        obj = cls(x, y, tile_size, x_offset, y_offset)
+        setattr(obj, "x", x)
+        setattr(obj, "y", y)
+        relics.add(obj)
     write_relics_csv(relics, tile_size)
 
     idol_group = pygame.sprite.Group()
 
+   
+    
     # enemigos
     enemies = pygame.sprite.Group()
-    if positions:
-        ex, ey = positions.pop()
-        enemies.add(Acechador(ex, ey, tile_size, x_offset, y_offset))
-    if level_index >= 1 and positions:
-        cx, cy = positions.pop()
+
+    ex, ey = safe_enemy_spawn(maze_obj, (player.x, player.y))
+    enemies.add(Acechador(ex, ey, tile_size, x_offset, y_offset))
+
+    if level_index >= 1:
+        cx, cy = safe_enemy_spawn(maze_obj, (player.x, player.y))
         enemies.add(Centinela(cx, cy, tile_size, x_offset, y_offset, graph=graph))
-    if level_index >= 2 and positions:
-        fx, fy = positions.pop()
+    if level_index >= 2:
+        fx, fy = safe_enemy_spawn(maze_obj, (player.x, player.y))
         enemies.add(Fantasma(fx, fy, tile_size, x_offset, y_offset))
-    if level_index >= 3 and positions:
-        gx, gy = positions.pop()
+    if level_index >= 3:
+        gx, gy = safe_enemy_spawn(maze_obj, (player.x, player.y))
         enemies.add(Guardian(gx, gy, tile_size, x_offset, y_offset))
-    if level_index >= 4 and positions:
-        ex2, ey2 = positions.pop()
+    if level_index >= 4:
+        ex2, ey2 = safe_enemy_spawn(maze_obj, (player.x, player.y))
         enemies.add(Acechador(ex2, ey2, tile_size, x_offset, y_offset))
+
 
     players = pygame.sprite.Group(player)
 
@@ -260,6 +297,7 @@ def build_level(level_index: int, load_from_file: bool = False):
         "y_offset": y_offset,
         "tile_size": tile_size,
     }
+
 
 def draw_hud(surface, player, level_idx):
     inv = getattr(player, "inventario", [])
@@ -374,6 +412,7 @@ while running:
                 enemy.update_movement()
             except Exception:
                 pass
+
 
     # ---------------- CHEQUEO DE VIDAS / GAME OVER ----------------
     if getattr(state["player"], "vidas", 0) <= 0:
